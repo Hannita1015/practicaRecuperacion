@@ -46,7 +46,7 @@ Hacer un respaldo de una base de datos, simular un desastre (borrarla por error)
 mkdir practica1 && cd practica1
 ```
 
-![Carpeta](img-recup\recup1.png)
+![Carpeta](img-recup/recup1.png)
 
 > En versiones anteriores a MariaDB 10.5 los comandos se llaman `mysql`, `mysqldump` y `mysqlbinlog`.
 
@@ -61,7 +61,7 @@ Entrar al cliente:
 ```bash
 mariadb -u root -p
 ```
-![Carpeta](img-recup\recup2.png)
+![Carpeta](img-recup/recup2.png)
 Ejecutar:
 
 ```sql
@@ -86,14 +86,14 @@ SELECT COUNT(*) FROM clientes;
 
 **Resultado esperado:** `5`
 
-![Carpeta](img-recup\recup3.png)
+![Carpeta](img-recup/recup3.png)
 
 Salir:
 
 ```sql
 EXIT;
 ```
-![Carpeta](img-recup\recup4.png)
+![Carpeta](img-recup/recup4.png)
 ## Paso 2. Hacer el respaldo
 
 Desde la terminal:
@@ -101,14 +101,14 @@ Desde la terminal:
 ```bash
 mariadb-dump -u root -p --databases tienda > tienda_backup.sql
 ```
-![Carpeta](img-recup\recup5.png)
+![Carpeta](img-recup/recup5.png)
 
 Comprobar que el archivo se creó:
 
 ```bash
 ls -lh tienda_backup.sql
 ```
-![Carpeta](img-recup\recup6.png)
+![Carpeta](img-recup/recup6.png)
 
 **Resultado esperado:** el archivo existe y tiene un tamaño mayor a 0.
 
@@ -126,20 +126,20 @@ SHOW DATABASES;
 **Resultado esperado:** la base `tienda` ya no aparece en la lista.
 
 Salir con `EXIT;`
-![Carpeta](img-recup\recup7.png)
+![Carpeta](img-recup/recup7.png)
 ## Paso 4. Restaurar el respaldo
 
 ```bash
 mariadb -u root -p < tienda_backup.sql
 ```
-![Carpeta](img-recup\recup8.png)
+![Carpeta](img-recup/recup8.png)
 
 ## Paso 5. Verificar la recuperación
 
 ```bash
 mariadb -u root -p -e "SELECT * FROM tienda.clientes;"
 ```
-![Carpeta](img-recup\recup9.png)
+![Carpeta](img-recup/recup9.png)
 
 **Resultado esperado:** aparecen los 5 clientes.
 
@@ -158,7 +158,7 @@ Editar el archivo de configuración (en Debian/Ubuntu):
 ```bash
 sudo nano /etc/mysql/mariadb.conf.d/50-server.cnf
 ```
-![Carpeta](img-recup\recup10.png)
+![Carpeta](img-recup/recup10.png)
 
 (En otras distribuciones puede ser `/etc/my.cnf.d/server.cnf`.)
 
@@ -168,7 +168,7 @@ Debajo de la sección `[mariadbd]` agregar:
 log_bin = /var/lib/mysql/mariadb-bin
 server_id = 1
 ```
-![Carpeta](img-recup\recup11.png)
+![Carpeta](img-recup/recup11.png)
 
 Guardar y reiniciar:
 
@@ -183,20 +183,20 @@ mariadb -u root -p -e "SHOW VARIABLES LIKE 'log_bin';"
 ```
 
 **Resultado esperado:** `log_bin = ON`
-![Carpeta](img-recup\recup12.png)
+![Carpeta](img-recup/recup12.png)
 ## Paso 2. Hacer un respaldo que guarde la posición del binlog
 
 ```bash
 mariadb-dump -u root -p --databases tienda --flush-logs --master-data=2 > tienda_pitr.sql
 ```
-![Carpeta](img-recup\recup13.png)
+![Carpeta](img-recup/recup13.png)
 
 Buscar la posición guardada:
 
 ```bash
 grep "CHANGE MASTER" tienda_pitr.sql
 ```
-![Carpeta](img-recup\recup14.png)
+![Carpeta](img-recup/recup14.png)
 **Resultado esperado** (los números pueden variar):
 
 ```
@@ -230,7 +230,7 @@ SELECT NOW();
 
 Anota la hora. Ejemplo: `2026-11-24 14:31:20`
 
-![Carpeta](img-recup\img15.png)
+![Carpeta](img-recup/img15.png)
 
 ## Paso 4. Simular el error
 
@@ -244,13 +244,13 @@ SELECT COUNT(*) FROM clientes;
 **Resultado esperado:** `0`
 
 Salir con `EXIT;`
-![Carpeta](img-recup\recup16.png)
+![Carpeta](img-recup/recup16.png)
 ## Paso 5. Restaurar el respaldo
 
 ```bash
 mariadb -u root -p < tienda_pitr.sql
 ```
-![Carpeta](img-recup\recup17.png)
+![Carpeta](img-recup/recup17.png)
 
 En este punto solo hay 5 clientes (faltan Pedro y Laura).
 
@@ -262,7 +262,7 @@ Usar la posición y el archivo que anotaste, y la hora anotada en el Paso 3:
 sudo mariadb-binlog --start-position=330 --stop-datetime="2026-11-24 14:31:20" \
     /var/lib/mysql/mariadb-bin.000002 | mariadb -u root -p
 ```
-![Carpeta](img-recup\recup18.png)
+![Carpeta](img-recup/recup18.png)
 
 ## Paso 7. Verificar
 
@@ -272,7 +272,7 @@ mariadb -u root -p -e "SELECT * FROM tienda.clientes;"
 
 **Resultado esperado:** 7 clientes, incluyendo **Pedro Nunez** y **Laura Vega**.
 
-![Carpeta](img-recup\recup19.png)
+![Carpeta](img-recup/recup19.png)
 
 **Parte B completada:** se recuperó todo excepto el `DELETE` accidental.
 
